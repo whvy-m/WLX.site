@@ -46,7 +46,10 @@
 
       <p class="clock" aria-live="off">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="greeting">Chào buổi tối</span>
         <span id="clock-text">--:--</span>
+        <span id="weather-chip" class="meta-chip" hidden></span>
+        <span id="github-chip" class="meta-chip" hidden></span>
       </p>
 
       <p class="bio" id="bio">
@@ -156,6 +159,14 @@
       </label>
       <label class="field">Tâm trạng
         <input id="in-mood" type="text" maxlength="60" placeholder="Hôm nay tôi đã học được..." />
+      </label>
+
+      <label class="field">Thời tiết - thành phố
+        <input id="in-weather-city" type="text" maxlength="40" placeholder="Ví dụ: Hà Nội" />
+      </label>
+
+      <label class="field">GitHub username
+        <input id="in-github" type="text" maxlength="40" placeholder="whvy-m" />
       </label>
 
       <div class="field">
@@ -337,12 +348,27 @@
       </fieldset>
 
       <fieldset class="links-field">
-        <legend>Link mạng xã hội</legend>
-        <label class="field small">Facebook<input data-link="facebook" type="url" placeholder="https://facebook.com/..." /></label>
-        <label class="field small">Instagram<input data-link="instagram" type="url" placeholder="https://instagram.com/..." /></label>
-        <label class="field small">TikTok<input data-link="tiktok" type="url" placeholder="https://tiktok.com/@..." /></label>
-        <label class="field small">Discord<input data-link="discord" type="url" placeholder="https://discord.com/users/..." /></label>
-        <label class="field small">X<input data-link="x" type="url" placeholder="https://x.com/..." /></label>
+        <legend>Mạng xã hội <em class="hint">tích để hiện icon</em></legend>
+        <div class="field small">
+          <label class="show-toggle"><input type="checkbox" data-show="facebook" checked /> Facebook</label>
+          <input data-link="facebook" type="url" placeholder="https://facebook.com/..." />
+        </div>
+        <div class="field small">
+          <label class="show-toggle"><input type="checkbox" data-show="instagram" checked /> Instagram</label>
+          <input data-link="instagram" type="url" placeholder="https://instagram.com/..." />
+        </div>
+        <div class="field small">
+          <label class="show-toggle"><input type="checkbox" data-show="tiktok" checked /> TikTok</label>
+          <input data-link="tiktok" type="url" placeholder="https://tiktok.com/@..." />
+        </div>
+        <div class="field small">
+          <label class="show-toggle"><input type="checkbox" data-show="discord" checked /> Discord</label>
+          <input data-link="discord" type="url" placeholder="https://discord.com/users/..." />
+        </div>
+        <div class="field small">
+          <label class="show-toggle"><input type="checkbox" data-show="x" checked /> X</label>
+          <input data-link="x" type="url" placeholder="https://x.com/..." />
+        </div>
       </fieldset>
 
       <div class="field">

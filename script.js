@@ -44,6 +44,10 @@ const DEFAULTS = {
   cursor: "default",
   likeCount: 0,
   hiddenSocials: [],
+  weatherCity: "",
+  weatherLat: null,
+  weatherLon: null,
+  githubUser: "",
   nameFont: "default",
   nameEffect: "solid",
   nameColor: "#ffffff",
@@ -235,6 +239,8 @@ function syncForm() {
   $("#in-music-artist").value = state.musicArtist;
   $("#in-music").value = state.musicUrl;
   $("#in-mood").value = state.moodText;
+  $("#in-weather-city").value = state.weatherCity;
+  $("#in-github").value = state.githubUser;
   $("#in-discord-id").value = state.discordId;
   $("#in-discord-status").value = state.discordStatus;
   $("#in-discord-avatar").value = state.discordAvatar;
@@ -343,6 +349,11 @@ $("#in-music-artist").addEventListener("input", (e) => { state.musicArtist = e.t
 $("#in-music").addEventListener("input", (e) => { state.musicUrl = e.target.value; saveState(); });
 $("#in-music").addEventListener("change", () => ensureAudio());
 $("#in-mood").addEventListener("input", (e) => { state.moodText = e.target.value; apply(); saveState(); });
+
+$("#in-weather-city").addEventListener("input", (e) => { state.weatherCity = e.target.value; saveState(); });
+$("#in-weather-city").addEventListener("change", () => resolveCity());
+$("#in-github").addEventListener("input", (e) => { state.githubUser = e.target.value; saveState(); });
+$("#in-github").addEventListener("change", () => updateGithub());
 
 $("#in-discord-id").addEventListener("input", (e) => { state.discordId = e.target.value.trim(); apply(); saveState(); });
 $("#in-discord-status").addEventListener("input", (e) => { state.discordStatus = e.target.value; apply(); saveState(); });
@@ -957,15 +968,108 @@ barEl.addEventListener("click", (e) => {
 timeDur.textContent = fmt(DURATION);
 render();
 
-/* ---------- Đồng hồ thời gian thực ---------- */
+/* ---------- Đồng hồ thời gian thực + lời chào ---------- */
 function tickClock() {
   const now = new Date();
+  const h = now.getHours();
+  const greeting =
+    h >= 5 && h < 11 ? "Chào buổi sáng ☀️"
+      : h >= 11 && h < 13 ? "Chào buổi trưa 🌤"
+        : h >= 13 && h < 18 ? "Chào buổi chiều 🌸"
+          : h >= 18 && h < 22 ? "Chào buổi tối 🌙"
+            : "Chào buổi khuya ✨";
+  $("#greeting").textContent = greeting;
+
   const time = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
   const date = now.toLocaleDateString("vi-VN");
   $("#clock-text").textContent = `${time} · ${date}`;
 }
 tickClock();
 setInterval(tickClock, 15000);
+
+/* ---------- Thời tiết (Open-Meteo) ---------- */
+function weatherEmoji(code) {
+  if (code == null) return "🌡";
+  if (code === 0) return "☀️";
+  if (code <= 3) return "⛅";
+  if (code <= 48) return "🌫️";
+  if (code <= 57) return "🌦️";
+  if (code <= 67) return "🌧️";
+  if (code <= 77) return "🌨️";
+  if (code <= 82) return "🌦️";
+  if (code <= 86) return "❄️";
+  return "⛈️";
+}
+
+async function updateWeather() {
+  const chip = $("#weather-chip");
+  const lat = state.weatherLat;
+  const lon = state.weatherLon;
+  if (lat == null || lon == null) { chip.hidden = true; return; }
+  try {
+    const w = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code`
+    ).then((r) => r.json());
+    const temp = Math.round(w.current?.temperature_2m);
+    if (!Number.isFinite(temp)) { chip.hidden = true; return; }
+    chip.textContent = `${weatherEmoji(w.current?.weather_code)} ${temp}°C`;
+    chip.hidden = false;
+  } catch {
+    chip.hidden = true;
+  }
+}
+
+async function resolveCity() {
+  const city = state.weatherCity.trim();
+  if (!city) {
+    state.weatherLat = null;
+    state.weatherLon = null;
+    saveState();
+    updateWeather();
+    return;
+  }
+  try {
+    const geo = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=vi`
+    ).then((r) => r.json());
+    const hit = geo.results?.[0];
+    if (hit) {
+      state.weatherLat = hit.latitude;
+      state.weatherLon = hit.longitude;
+      saveState();
+      toast(`Thời tiết: ${hit.name}`);
+    } else {
+      toast("Không tìm thấy thành phố này");
+    }
+  } catch {
+    toast("Không tải được thời tiết");
+  }
+  updateWeather();
+}
+
+/* ---------- Thống kê GitHub ---------- */
+async function updateGithub() {
+  const chip = $("#github-chip");
+  const user = state.githubUser.trim();
+  if (!user) { chip.hidden = true; return; }
+  try {
+    const info = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}`)
+      .then((r) => (r.ok ? r.json() : null));
+    if (!info) { chip.hidden = true; return; }
+
+    let stars = 0;
+    try {
+      const repos = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100`)
+        .then((r) => (r.ok ? r.json() : []));
+      stars = repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0);
+    } catch { /* bỏ qua */ }
+
+    chip.textContent = `🐙 ${info.public_repos} repo · ${stars} ⭐ · ${info.followers} follower`;
+    chip.hidden = false;
+  } catch {
+    chip.hidden = true;
+  }
+}
 
 /* ---------- Hiệu ứng khi bấm chuột ---------- */
 document.addEventListener("click", (e) => {
@@ -1159,6 +1263,8 @@ if (!reduceMotion) {
   renderLike();
   initViews();
   initDiscord();
+  updateWeather();
+  updateGithub();
   renderMute();
   // Tự phát nhạc khi mở trang (nếu có nhạc và chưa tắt âm)
   if (state.musicUrl.trim() && !muted && !getEmbed(state.musicUrl.trim())) setPlaying(true);

@@ -652,7 +652,9 @@ body.name-fx-prism #name-text {
 .clock {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  row-gap: 3px;
   margin: 4px 0 0;
   font-size: 0.64rem;
   color: var(--muted);
@@ -661,6 +663,18 @@ body.name-fx-prism #name-text {
 }
 
 .clock svg { width: 11px; height: 11px; }
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.6rem;
+  white-space: nowrap;
+  color: var(--text);
+}
 
 .bio {
   margin: 6px 0 14px;
@@ -1149,6 +1163,26 @@ button.social { font: inherit; cursor: pointer; }
 .links-field legend { font-size: 0.72rem; padding: 0 4px; color: rgba(255, 255, 255, 0.85); }
 
 .field.small { margin-bottom: 8px; }
+
+.show-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+
+.show-toggle input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  accent-color: #ff6fae;
+  flex: none;
+  cursor: pointer;
+}
 
 .color-input {
   width: 46px;
