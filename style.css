@@ -44,6 +44,11 @@ body.palette-none {
   --bg-1: #3a3440; --bg-2: #2a2530; --bg-3: #1d1922; --bg-4: #100e14;
   --banner-a: #4a4453; --banner-b: #322c3b; --accent: #9ca3af;
 }
+/* Nguyên bản: không phủ màu gì lên ảnh/video nền */
+body.palette-clear {
+  --bg-1: transparent; --bg-2: transparent; --bg-3: transparent; --bg-4: transparent;
+  background: #16101c;
+}
 body.palette-white {
   --bg-1: #ffffff; --bg-2: #f6f0fb; --bg-3: #efe4f8; --bg-4: #e0cff0;
   --banner-a: #ffffff; --banner-b: #ead9f8; --accent: #a78bfa;
@@ -1141,6 +1146,7 @@ button.social { font: inherit; cursor: pointer; }
 .swatch-blue   { background: linear-gradient(140deg, #a3c8f0, #5b93bd); }
 .swatch-none   { background: linear-gradient(140deg, #3a3440, #100e14); }
 .swatch-white  { background: linear-gradient(140deg, #ffffff, #e0cff0); border-color: rgba(0, 0, 0, 0.3); }
+.swatch-clear  { background: repeating-conic-gradient(#ffffff 0 25%, #b9b3c4 0 50%) 0 0 / 10px 10px; border-color: rgba(255, 255, 255, 0.5); }
 
 .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
 

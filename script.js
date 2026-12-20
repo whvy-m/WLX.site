@@ -181,7 +181,7 @@ function apply() {
   moodEl.classList.toggle("empty", !mood);
 
   // Bảng màu
-  document.body.classList.remove("palette-pink", "palette-purple", "palette-blue", "palette-none", "palette-white");
+  document.body.classList.remove("palette-pink", "palette-purple", "palette-blue", "palette-none", "palette-white", "palette-clear");
   document.body.classList.add(state.palette);
   $("#swatches").hidden = !state.showPalette;
   $$(".swatch").forEach((s) => s.classList.toggle("active", s.dataset.palette === state.palette));
