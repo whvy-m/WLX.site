@@ -1192,6 +1192,10 @@ button.social { font: inherit; cursor: pointer; }
   cursor: pointer;
 }
 
+.field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.show-toggle.inline { margin-bottom: 0; font-size: 0.66rem; }
+
 .color-input {
   width: 46px;
   height: 28px;

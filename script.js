@@ -33,6 +33,7 @@ const DEFAULTS = {
   handle: "neonz",
   bio: "Xin chào, mình là neonz ✨ Mình thích code, nghe nhạc và những buổi chiều ngắm hoa anh đào rơi.",
   palette: "palette-pink",
+  showPalette: true,
   frame: "gradient",
   font: "default",
   effect: "glow",
@@ -182,6 +183,7 @@ function apply() {
   // Bảng màu
   document.body.classList.remove("palette-pink", "palette-purple", "palette-blue", "palette-none", "palette-white");
   document.body.classList.add(state.palette);
+  $("#swatches").hidden = !state.showPalette;
   $$(".swatch").forEach((s) => s.classList.toggle("active", s.dataset.palette === state.palette));
 
   // Khung avatar
@@ -247,6 +249,7 @@ function syncForm() {
   $("#in-name-font").value = state.nameFont;
   $("#in-name-effect").value = state.nameEffect;
   $("#in-card-border").value = state.cardBorder || "#ffffff";
+  $("#in-show-palette").checked = state.showPalette;
   $$("[data-link]").forEach((inp) => { inp.value = state.links[inp.dataset.link] || ""; });
   $$("[data-show]").forEach((cb) => { cb.checked = !(state.hiddenSocials || []).includes(cb.dataset.show); });
 }
@@ -376,6 +379,12 @@ $("#swatches").addEventListener("click", (e) => {
   const btn = e.target.closest(".swatch");
   if (!btn) return;
   state.palette = btn.dataset.palette;
+  apply();
+  saveState();
+});
+
+$("#in-show-palette").addEventListener("change", (e) => {
+  state.showPalette = e.target.checked;
   apply();
   saveState();
 });
