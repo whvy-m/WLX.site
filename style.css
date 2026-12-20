@@ -105,6 +105,14 @@ input, textarea { user-select: text; -webkit-user-select: text; }
   background: var(--bg-img, none) center / cover no-repeat;
 }
 
+.bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .bg .gradient {
   position: absolute;
   inset: 0;

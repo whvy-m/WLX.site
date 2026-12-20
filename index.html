@@ -15,6 +15,7 @@
 <body class="palette-pink">
   <div class="bg" aria-hidden="true">
     <div class="photo"></div>
+    <video id="bg-video" class="bg-video" muted loop playsinline preload="metadata"></video>
     <div class="gradient"></div>
     <div id="particles"></div>
   </div>
@@ -323,6 +324,14 @@
         <div class="row">
           <label class="file-btn">Chọn ảnh<input class="img-input" data-img="bg" type="file" accept="image/*" hidden /></label>
           <button class="ghost-btn clear-img" data-img="bg" type="button">Xóa</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>Nền video <em class="hint">MP4/WebM • tối đa 50MB</em></span>
+        <div class="row">
+          <label class="file-btn">Chọn video<input class="img-input" data-img="bgvideo" type="file" accept="video/mp4,video/webm" hidden /></label>
+          <button class="ghost-btn clear-img" data-img="bgvideo" type="button">Xóa</button>
         </div>
       </div>
 

@@ -428,7 +428,8 @@ $("#share").addEventListener("click", async () => {
    Giới hạn: 20MB mỗi ảnh.
    ------------------------------------ */
 const IMG_LIMIT = 20 * 1024 * 1024;
-const imageUrls = { banner: null, avatar: null, bg: null, cover: null };
+const VIDEO_LIMIT = 50 * 1024 * 1024;
+const imageUrls = { banner: null, avatar: null, bg: null, cover: null, bgvideo: null };
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -456,7 +457,19 @@ const idbDelete = (key) => idbTx("readwrite", (s) => s.delete(key));
 function applyImages() {
   document.documentElement.style.setProperty("--bg-img", imageUrls.bg ? `url("${imageUrls.bg}")` : "none");
   document.documentElement.style.setProperty("--banner-img", imageUrls.banner ? `url("${imageUrls.banner}")` : "none");
-  document.body.classList.toggle("has-bg", Boolean(imageUrls.bg));
+
+  const video = $("#bg-video");
+  if (imageUrls.bgvideo) {
+    if (video.getAttribute("src") !== imageUrls.bgvideo) {
+      video.src = imageUrls.bgvideo;
+      video.play().catch(() => { /* trình duyệt chặn tự phát video */ });
+    }
+  } else if (video.getAttribute("src")) {
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  document.body.classList.toggle("has-bg", Boolean(imageUrls.bg || imageUrls.bgvideo));
 
   const avatar = $("#avatar");
   avatar.classList.toggle("has-img", Boolean(imageUrls.avatar));
@@ -576,8 +589,9 @@ $$(".img-input").forEach((input) => {
   input.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > IMG_LIMIT) {
-      toast("Ảnh/GIF phải dưới 20MB");
+    const limit = file.type.startsWith("video/") ? VIDEO_LIMIT : IMG_LIMIT;
+    if (file.size > limit) {
+      toast(limit === VIDEO_LIMIT ? "Video phải dưới 50MB" : "Ảnh/GIF phải dưới 20MB");
       e.target.value = "";
       return;
     }
