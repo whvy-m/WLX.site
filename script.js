@@ -1002,10 +1002,11 @@ $("#like").addEventListener("click", () => {
 });
 
 /* ---------- Lượt xem ----------
-   Đếm qua dịch vụ counterapi.dev (dùng chung cho mọi người).
+   Đếm qua dịch vụ abacus.jasoncameron.dev (dùng chung cho mọi người).
    Nếu mất mạng thì tự lùi về đếm trên máy.
    ------------------------------------ */
-const VIEWS_API = "https://api.counterapi.dev/v1/neonz-profile/views";
+const VIEWS_API = "https://abacus.jasoncameron.dev";
+const VIEWS_COUNTER = "neonz-profile/views";
 const VIEWS_LOCAL_KEY = "neonz-views-local";
 const VIEWS_SESSION_KEY = "neonz-view-counted";
 
@@ -1015,11 +1016,11 @@ async function initViews() {
 
   let count = null;
   try {
-    const res = await fetch(counted ? VIEWS_API : `${VIEWS_API}/up`, { cache: "no-store" });
+    const res = await fetch(`${VIEWS_API}/${counted ? "get" : "hit"}/${VIEWS_COUNTER}`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
-      if (Number.isFinite(data.count)) {
-        count = data.count;
+      if (Number.isFinite(data.value)) {
+        count = data.value;
         try { sessionStorage.setItem(VIEWS_SESSION_KEY, "1"); } catch { /* bỏ qua */ }
       }
     }
