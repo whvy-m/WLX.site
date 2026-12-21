@@ -347,9 +347,26 @@ body.has-bg .banner-shine { display: none; }
   filter: drop-shadow(0 0 10px rgba(200, 160, 255, 0.6));
 }
 
-.frame-effect .layer-once { animation: layerOnce var(--dur, 3s) ease var(--start, 0ms) 1 both; }
+.layer-once { animation: layerOnce var(--dur, 3s) ease var(--start, 0ms) 1 both; }
 
-.frame-effect .layer-loop { animation: layerLoop var(--dur, 3s) linear var(--start, 0ms) infinite; }
+.layer-loop { animation: layerLoop var(--dur, 3s) linear var(--start, 0ms) infinite; }
+
+/* Hiệu ứng phủ quanh card */
+.card-effect {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.card-effect img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
 
 @keyframes layerOnce {
   0% { opacity: 0; }

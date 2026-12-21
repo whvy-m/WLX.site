@@ -132,6 +132,8 @@
         </button>
       </footer>
     </section>
+
+    <div id="card-effect" class="card-effect" hidden></div>
   </main>
 
   <button id="mute" class="mute" type="button" aria-label="Tắt/bật âm thanh" hidden>
@@ -203,8 +205,6 @@
           <option value="deco-dark-roses-white">Dark Roses (Trắng)</option>
           <option value="deco-fallen-angel-white">Fallen Angel (Trắng)</option>
           <option value="deco-fallen-angel-black">Fallen Angel (Đen)</option>
-          <option value="deco-dark-roses-blue">Dark Roses (Xanh dương)</option>
-          <option value="deco-moonlit-crystals">Moonlit Crystals</option>
           <option value="ember">Lửa hồng</option>
           <option value="shadow">Lửa bóng đêm</option>
           <option value="owl">Cánh trắng</option>
@@ -299,6 +299,14 @@
           <option value="sakura">Hoa anh đào rơi</option>
           <option value="snow">Tuyết rơi</option>
           <option value="off">Tắt</option>
+        </select>
+      </label>
+
+      <label class="field">Hiệu ứng nền card
+        <select id="in-card-effect">
+          <option value="">Không</option>
+          <option value="dark-roses-blue">Dark Roses (Xanh dương)</option>
+          <option value="moonlit-crystals">Moonlit Crystals</option>
         </select>
       </label>
 

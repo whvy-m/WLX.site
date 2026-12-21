@@ -38,6 +38,7 @@ const DEFAULTS = {
   font: "default",
   effect: "glow",
   moodText: "",
+  cardEffect: "",
   musicTitle: "Sakura Memories",
   musicArtist: "neonz",
   musicUrl: "",
@@ -124,14 +125,18 @@ const KHUNG_DECO = {
   "deco-dark-roses-white": "assets/deco-dark-roses-white.png",
   "deco-fallen-angel-white": "assets/deco-fallen-angel-white.png",
   "deco-fallen-angel-black": "assets/deco-fallen-angel-black.png",
-  "deco-dark-roses-blue": {
+};
+
+// Hiệu ứng phủ quanh card (profile_effect từ decor.gg)
+const CARD_EFFECTS = {
+  "dark-roses-blue": {
     src: "assets/deco-dark-roses-blue.png",
     layers: [
       { src: "assets/deco-dark-roses-blue-l1.png", start: 0, duration: 3000, loop: false },
       { src: "assets/deco-dark-roses-blue-l2.png", start: 3000, duration: 3000, loop: true },
     ],
   },
-  "deco-moonlit-crystals": {
+  "moonlit-crystals": {
     src: "assets/deco-moonlit-crystals.png",
     layers: [
       { src: "assets/deco-moonlit-crystals-l1.png", start: 0, duration: 3000, loop: false },
@@ -272,6 +277,40 @@ function apply() {
     a.classList.toggle("empty", !url);
     a.hidden = (state.hiddenSocials || []).includes(a.dataset.key);
   });
+
+  renderCardEffect();
+}
+
+/* Hiệu ứng phủ quanh card (có timing nhiều lớp) */
+function renderCardEffect() {
+  const wrap = $("#card-effect");
+  const entry = CARD_EFFECTS[state.cardEffect];
+  if (!entry) {
+    wrap.hidden = true;
+    wrap.dataset.for = "";
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.hidden = false;
+  const key = `${state.cardEffect}:${entry.layers.length}`;
+  if (wrap.dataset.for === key) return;
+  wrap.dataset.for = key;
+  wrap.innerHTML = "";
+
+  const main = document.createElement("img");
+  main.src = entry.src;
+  main.alt = "";
+  wrap.append(main);
+
+  for (const layer of entry.layers) {
+    const img = document.createElement("img");
+    img.src = layer.src;
+    img.alt = "";
+    img.className = layer.loop ? "layer-loop" : "layer-once";
+    img.style.setProperty("--dur", `${layer.duration}ms`);
+    img.style.setProperty("--start", `${layer.start}ms`);
+    wrap.append(img);
+  }
 }
 
 /* ---------- Đồng bộ form ---------- */
@@ -288,6 +327,7 @@ function syncForm() {
   $("#in-music-artist").value = state.musicArtist;
   $("#in-music").value = state.musicUrl;
   $("#in-mood").value = state.moodText;
+  $("#in-card-effect").value = state.cardEffect;
   $("#in-weather-city").value = state.weatherCity;
   $("#in-github").value = state.githubUser;
   $("#in-discord-id").value = state.discordId;
@@ -399,6 +439,8 @@ $("#in-music-artist").addEventListener("input", (e) => { state.musicArtist = e.t
 $("#in-music").addEventListener("input", (e) => { state.musicUrl = e.target.value; saveState(); });
 $("#in-music").addEventListener("change", () => ensureAudio());
 $("#in-mood").addEventListener("input", (e) => { state.moodText = e.target.value; apply(); saveState(); });
+
+$("#in-card-effect").addEventListener("change", (e) => { state.cardEffect = e.target.value; apply(); saveState(); });
 
 $("#in-weather-city").addEventListener("input", (e) => { state.weatherCity = e.target.value; saveState(); });
 $("#in-weather-city").addEventListener("change", () => resolveCity());
