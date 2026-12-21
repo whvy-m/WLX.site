@@ -1264,6 +1264,23 @@ $("#presence").addEventListener("click", async () => {
   }
 });
 
+/* ---------- Bảo vệ nội dung ----------
+   Chặn chuột phải, F12, Ctrl+U/S và phím tắt DevTools.
+   Chỉ cản người thường - không tuyệt đối được.
+   ------------------------------------- */
+document.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  toast(`Nội dung được bảo vệ © ${state.name || "whvy"}`);
+});
+
+document.addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  const mod = e.ctrlKey || e.metaKey;
+  if (e.key === "F12" || (mod && !e.shiftKey && (key === "u" || key === "s")) || (mod && e.shiftKey && ["i", "j", "c"].includes(key))) {
+    e.preventDefault();
+  }
+});
+
 /* ---------- Card nghiêng theo chuột ---------- */
 const cardEl = $(".card");
 
