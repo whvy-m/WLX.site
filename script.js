@@ -124,6 +124,20 @@ const KHUNG_DECO = {
   "deco-dark-roses-white": "assets/deco-dark-roses-white.png",
   "deco-fallen-angel-white": "assets/deco-fallen-angel-white.png",
   "deco-fallen-angel-black": "assets/deco-fallen-angel-black.png",
+  "deco-dark-roses-blue": {
+    src: "assets/deco-dark-roses-blue.png",
+    layers: [
+      { src: "assets/deco-dark-roses-blue-l1.png", start: 0, duration: 3000, loop: false },
+      { src: "assets/deco-dark-roses-blue-l2.png", start: 3000, duration: 3000, loop: true },
+    ],
+  },
+  "deco-moonlit-crystals": {
+    src: "assets/deco-moonlit-crystals.png",
+    layers: [
+      { src: "assets/deco-moonlit-crystals-l1.png", start: 0, duration: 3000, loop: false },
+      { src: "assets/deco-moonlit-crystals-l2.png", start: 3001, duration: 5917, loop: true },
+    ],
+  },
 };
 
 const clone = (obj) => JSON.parse(JSON.stringify(obj));
@@ -202,9 +216,29 @@ function apply() {
   // Khung avatar
   $("#avatar").dataset.frame = state.frame;
   const frameImg = $("#frame-img");
-  const frameSrc = state.frame === "frostbloom" ? FROST_BLOOM_URL : (KHUNG_DECO[state.frame] || null);
+  const frameEffect = $("#frame-effect");
+  const entry = state.frame === "frostbloom" ? FROST_BLOOM_URL : KHUNG_DECO[state.frame];
+  const frameSrc = typeof entry === "string" ? entry : entry?.src || null;
   frameImg.hidden = !frameSrc;
   if (frameSrc && frameImg.getAttribute("src") !== frameSrc) frameImg.src = frameSrc;
+
+  // Các lớp hiệu ứng có timing (chỉ dựng lại khi đổi khung)
+  const layers = entry && typeof entry === "object" ? entry.layers || [] : [];
+  const layerKey = `${state.frame}:${layers.length}`;
+  if (frameEffect.dataset.for !== layerKey) {
+    frameEffect.dataset.for = layerKey;
+    frameEffect.innerHTML = "";
+    for (const layer of layers) {
+      const img = document.createElement("img");
+      img.src = layer.src;
+      img.alt = "";
+      img.className = layer.loop ? "layer-loop" : "layer-once";
+      img.style.setProperty("--dur", `${layer.duration}ms`);
+      img.style.setProperty("--start", `${layer.start}ms`);
+      frameEffect.append(img);
+    }
+  }
+  frameEffect.hidden = layers.length === 0;
 
   // Font chữ
   const font = FONTS[state.font] || FONTS.default;

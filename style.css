@@ -328,6 +328,43 @@ body.has-bg .banner-shine { display: none; }
   filter: drop-shadow(0 0 10px rgba(160, 220, 255, 0.7));
 }
 
+/* Các lớp hiệu ứng deco (timing riêng từng lớp) */
+.frame-effect {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.frame-effect img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(200, 160, 255, 0.6));
+}
+
+.frame-effect .layer-once { animation: layerOnce var(--dur, 3s) ease var(--start, 0ms) 1 both; }
+
+.frame-effect .layer-loop { animation: layerLoop var(--dur, 3s) linear var(--start, 0ms) infinite; }
+
+@keyframes layerOnce {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes layerLoop {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* ---------- Khung trang trí có chuyển động ---------- */
 .avatar[data-frame="frost"],
 .avatar[data-frame="ember"],
