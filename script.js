@@ -844,10 +844,15 @@ async function loadPublished() {
       // Cấu hình nhúng sẵn trong file HTML tự chứa
       data = window.__EMBEDDED_PROFILE__;
     } else {
-      let res = await fetch("profile.json", { cache: "no-store" });
-      if (!res.ok) res = await fetch("profile (1).json", { cache: "no-store" }); // tên dự phòng
+      const res = await fetch("profile.json", { cache: "no-store" });
       if (!res.ok) return;
       data = await res.json();
+      // Nếu profile.json chỉ là "con trỏ" tới file cấu hình khác thì đọc tiếp
+      if (data.configUrl) {
+        const res2 = await fetch(encodeURI(data.configUrl), { cache: "no-store" });
+        if (!res2.ok) return;
+        data = await res2.json();
+      }
     }
     const images = data.images || {};
     delete data.images;
