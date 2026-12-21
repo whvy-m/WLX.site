@@ -143,6 +143,13 @@ const CARD_EFFECTS = {
       { src: "assets/deco-moonlit-crystals-l2.png", start: 3001, duration: 5917, loop: true },
     ],
   },
+  "dark-roses-white": {
+    src: "assets/deco-card-dark-roses-white.png",
+    layers: [
+      { src: "assets/deco-card-dark-roses-white-l1.png", start: 0, duration: 3000, loop: false },
+      { src: "assets/deco-card-dark-roses-white-l2.png", start: 3000, duration: 3000, loop: true },
+    ],
+  },
 };
 
 const clone = (obj) => JSON.parse(JSON.stringify(obj));
