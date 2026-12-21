@@ -113,6 +113,19 @@ const NAME_FONTS = {
 
 const NAME_EFFECTS = ["solid", "gradient", "neon", "toon", "pop", "gummy", "prism"];
 
+// Các khung deco dùng file trong thư mục assets/
+const KHUNG_DECO = {
+  "deco-hex-s-hat": "assets/deco-hex-s-hat.png",
+  "deco-butterfly-waltz": "assets/deco-butterfly-waltz.png",
+  "deco-butterfly-waltz-noir": "assets/deco-butterfly-waltz-noir.png",
+  "deco-moonflowers": "assets/deco-moonflowers.png",
+  "deco-rose-filigree": "assets/deco-rose-filigree.png",
+  "deco-dark-roses-black": "assets/deco-dark-roses-black.png",
+  "deco-dark-roses-white": "assets/deco-dark-roses-white.png",
+  "deco-fallen-angel-white": "assets/deco-fallen-angel-white.png",
+  "deco-fallen-angel-black": "assets/deco-fallen-angel-black.png",
+};
+
 const clone = (obj) => JSON.parse(JSON.stringify(obj));
 
 function normalize(data) {
@@ -189,9 +202,9 @@ function apply() {
   // Khung avatar
   $("#avatar").dataset.frame = state.frame;
   const frameImg = $("#frame-img");
-  const khungHinhThat = state.frame === "frostbloom";
-  frameImg.hidden = !khungHinhThat;
-  if (khungHinhThat && !frameImg.getAttribute("src")) frameImg.src = FROST_BLOOM_URL;
+  const frameSrc = state.frame === "frostbloom" ? FROST_BLOOM_URL : (KHUNG_DECO[state.frame] || null);
+  frameImg.hidden = !frameSrc;
+  if (frameSrc && frameImg.getAttribute("src") !== frameSrc) frameImg.src = frameSrc;
 
   // Font chữ
   const font = FONTS[state.font] || FONTS.default;
