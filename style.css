@@ -688,6 +688,119 @@ body.name-fx-prism #name-text {
   to { background-position: 300% 0; }
 }
 
+/* ---------- 8 hiệu ứng tên mới ---------- */
+body.name-fx-glitch #name-text {
+  color: var(--name-color, #fff);
+  text-shadow: -2px 0 #ff2d95, 2px 0 #00e5ff;
+  animation: glitchShift 2.5s steps(2, end) infinite;
+}
+
+@keyframes glitchShift {
+  0%, 90%, 100% { transform: translate(0); text-shadow: -2px 0 #ff2d95, 2px 0 #00e5ff; }
+  92% { transform: translate(-2px, 1px); text-shadow: 2px 0 #ff2d95, -2px 0 #00e5ff; }
+  94% { transform: translate(2px, -1px); }
+  96% { transform: translate(-1px, 0); }
+}
+
+body.name-fx-shimmer #name-text {
+  background: linear-gradient(110deg, var(--name-color, #fff) 30%, #ffffff 50%, var(--name-color, #fff) 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: shimmerSlide 3s linear infinite;
+}
+
+@keyframes shimmerSlide {
+  to { background-position: -200% 0; }
+}
+
+body.name-fx-fire #name-text {
+  color: var(--name-color, #fff);
+  text-shadow: 0 -4px 10px #ff6b00, 0 -8px 20px #ff2d00, 0 2px 4px rgba(0, 0, 0, 0.4);
+  animation: fireFlicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fireFlicker {
+  from {
+    text-shadow: 0 -4px 10px #ff6b00, 0 -8px 20px #ff2d00, 0 2px 4px rgba(0, 0, 0, 0.4);
+    transform: skewX(0deg);
+  }
+  to {
+    text-shadow: 0 -6px 14px #ff8c00, 0 -12px 26px #ff2d00, 0 2px 4px rgba(0, 0, 0, 0.4);
+    transform: skewX(-1deg);
+  }
+}
+
+body.name-fx-ice #name-text {
+  color: var(--name-color, #fff);
+  text-shadow: 0 0 6px #7dd3fc, 0 0 14px #38bdf8, 0 0 26px #0ea5e9;
+  animation: iceGlint 3s ease-in-out infinite;
+}
+
+@keyframes iceGlint {
+  50% {
+    text-shadow: 0 0 10px #bae6fd, 0 0 22px #7dd3fc, 0 0 40px #38bdf8;
+    filter: brightness(1.25);
+  }
+}
+
+body.name-fx-aura #name-text {
+  color: var(--name-color, #fff);
+  animation: auraBreath 3s ease-in-out infinite;
+}
+
+@keyframes auraBreath {
+  0%, 100% { text-shadow: 0 0 8px var(--name-color, #fff), 0 0 20px var(--name-color, #fff); }
+  50% { text-shadow: 0 0 14px var(--name-color, #fff), 0 0 34px var(--name-color, #fff), 0 0 52px var(--name-color, #fff); }
+}
+
+body.name-fx-rainbow #name-text {
+  background: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #38bdf8, #a78bfa, #ff5f6d);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: rainbowRun 4s linear infinite;
+}
+
+@keyframes rainbowRun {
+  to { background-position: 300% 0; }
+}
+
+body.name-fx-outline #name-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--name-color, #fff);
+  text-shadow: none;
+  animation: outlineGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes outlineGlow {
+  50% { filter: drop-shadow(0 0 6px var(--name-color, #fff)); }
+}
+
+body.name-fx-typewriter #name-text {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: bottom;
+  border-right: 2px solid var(--name-color, #fff);
+  animation: typingClip 3.5s steps(16) infinite, caretBlink 0.7s step-end infinite;
+}
+
+@keyframes typingClip {
+  0% { clip-path: inset(0 100% 0 0); }
+  45% { clip-path: inset(0 0 0 0); }
+  85% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+
+@keyframes caretBlink {
+  50% { border-color: transparent; }
+}
+
 /* Huy hiệu cạnh tên */
 .badge {
   font-family: var(--font-body);

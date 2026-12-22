@@ -112,7 +112,7 @@ const NAME_FONTS = {
   nunito: '"Nunito", sans-serif',
 };
 
-const NAME_EFFECTS = ["solid", "gradient", "neon", "toon", "pop", "gummy", "prism"];
+const NAME_EFFECTS = ["solid", "gradient", "neon", "toon", "pop", "gummy", "prism", "glitch", "shimmer", "fire", "ice", "aura", "rainbow", "outline", "typewriter"];
 
 // Các khung deco dùng file trong thư mục assets/
 const KHUNG_DECO = {
