@@ -801,6 +801,149 @@ body.name-fx-typewriter #name-text {
   50% { border-color: transparent; }
 }
 
+/* ---------- Playlist trượt khi hover ---------- */
+.player { flex-wrap: wrap; }
+
+.playlist {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease;
+}
+
+.player:hover .playlist:not(:empty) {
+  max-height: 150px;
+  overflow-y: auto;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+.playlist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font: inherit;
+  font-size: 0.66rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.playlist-item:hover { background: rgba(255, 255, 255, 0.14); }
+
+.playlist-item.dang-phat { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.3); }
+
+.playlist-item .pl-ten { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.playlist-item .pl-ca { color: var(--muted); font-size: 0.6rem; white-space: nowrap; }
+
+/* ---------- Gallery ---------- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.gallery-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.gallery-item:hover img { transform: scale(1.08); }
+
+.gallery-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(10, 0, 16, 0.7);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Dự án (layout portfolio) ---------- */
+.projects { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+
+.project {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(20, 8, 30, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.7rem;
+}
+
+.project a { color: #fff; font-weight: 600; text-decoration: none; }
+
+.project a:hover { text-decoration: underline; }
+
+.project p { margin: 2px 0 0; color: var(--muted); }
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 0, 10, 0.85);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  padding: 24px;
+}
+
+.lightbox img {
+  max-width: min(90vw, 700px);
+  max-height: 85vh;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Layout Classic: căn giữa ---------- */
+body.layout-classic .avatar-row { justify-content: center; margin-right: 22px; }
+body.layout-classic .card-body { text-align: center; }
+body.layout-classic .name,
+body.layout-classic .clock { justify-content: center; }
+body.layout-classic .presence { text-align: left; }
+body.layout-classic .socials { justify-content: center; }
+body.layout-classic .card-footer { justify-content: center; gap: 16px; }
+body.layout-classic .gallery { justify-items: center; }
+body.layout-classic .card {
+  background: rgba(90, 35, 105, 0.16);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 30px 60px rgba(52, 10, 56, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+body.layout-classic .banner { background-image: var(--banner-img), linear-gradient(100deg, var(--banner-a), var(--banner-b) 65%); }
+body.layout-classic .banner-shine { display: block; }
+
 /* Huy hiệu cạnh tên */
 .badge {
   font-family: var(--font-body);
@@ -862,6 +1005,12 @@ body.name-fx-typewriter #name-text {
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 8px rgba(30, 0, 40, 0.45);
+}
+
+#bio.dang-go::after {
+  content: "|";
+  margin-left: 1px;
+  animation: caretBlink 0.7s step-end infinite;
 }
 
 /* ---------- Pill Discord ---------- */

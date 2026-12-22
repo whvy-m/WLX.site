@@ -39,6 +39,10 @@ const DEFAULTS = {
   effect: "glow",
   moodText: "",
   cardEffect: "",
+  layout: "modern",
+  playlist: [],
+  projects: [],
+  gallery: [],
   musicTitle: "Sakura Memories",
   musicArtist: "neonz",
   musicUrl: "",
@@ -195,8 +199,8 @@ function apply() {
   $("#presence-avatar").textContent = initial;
   $("#avatar-letter").textContent = initial;
   $("#bio").textContent = state.bio || DEFAULTS.bio;
-  $("#track-title").textContent = state.musicTitle.trim() || DEFAULTS.musicTitle;
-  $("#track-artist").textContent = state.musicArtist || "";
+  $("#track-title").textContent = getTrack().title || DEFAULTS.musicTitle;
+  $("#track-artist").textContent = getTrack().artist || "";
 
   // Pill Discord: avatar + trạng thái + hành vi khi bấm
   const pAvatar = $("#presence-avatar");
@@ -286,9 +290,162 @@ function apply() {
   });
 
   renderCardEffect();
+  renderPlaylist();
+  renderProjects();
+  renderGallery();
+
+  document.body.classList.remove("layout-modern", "layout-classic", "layout-portfolio");
+  document.body.classList.add(`layout-${state.layout || "modern"}`);
 }
 
-/* Hiệu ứng phủ quanh card (có timing nhiều lớp) */
+/* ---------- Playlist ---------- */
+function renderPlaylist() {
+  const wrap = $("#playlist");
+  const items = state.playlist || [];
+  wrap.innerHTML = "";
+  items.forEach((item, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "playlist-item" + (i === trackIndex ? " dang-phat" : "");
+    const ten = document.createElement("span");
+    ten.className = "pl-ten";
+    ten.textContent = item.title || `Bài ${i + 1}`;
+    const ca = document.createElement("span");
+    ca.className = "pl-ca";
+    ca.textContent = item.artist || "";
+    btn.append(ten, ca);
+    btn.addEventListener("click", () => {
+      trackIndex = i;
+      apply();
+      ensureAudio();
+      setPlaying(true);
+    });
+    wrap.append(btn);
+  });
+}
+
+/* ---------- Dự án (layout Portfolio) ---------- */
+function renderProjects() {
+  const wrap = $("#projects");
+  const items = state.projects || [];
+  const hienThi = state.layout === "portfolio" && items.length > 0;
+  wrap.hidden = !hienThi;
+  if (!hienThi) return;
+  wrap.innerHTML = "";
+  for (const item of items) {
+    const box = document.createElement("div");
+    box.className = "project";
+    const a = document.createElement(item.link ? "a" : "span");
+    a.textContent = item.name;
+    if (item.link && a.tagName === "A") {
+      a.href = item.link;
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+    box.append(a);
+    if (item.desc) {
+      const p = document.createElement("p");
+      p.textContent = item.desc;
+      box.append(p);
+    }
+    wrap.append(box);
+  }
+}
+
+/* ---------- Gallery ảnh ---------- */
+const galleryUrls = new Map();
+
+function renderGallery() {
+  const wrap = $("#gallery");
+  const keys = state.gallery || [];
+  wrap.hidden = keys.length === 0;
+  wrap.innerHTML = "";
+  for (const key of keys) {
+    const url = galleryUrls.get(key);
+    if (!url) continue;
+    const item = document.createElement("div");
+    item.className = "gallery-item";
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Gallery";
+    img.loading = "lazy";
+    img.addEventListener("click", () => {
+      $("#lightbox-img").src = url;
+      $("#lightbox").hidden = false;
+    });
+    item.append(img);
+    if (canEdit) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gallery-remove";
+      btn.textContent = "×";
+      btn.setAttribute("aria-label", "Xóa ảnh");
+      btn.addEventListener("click", async () => {
+        state.gallery = state.gallery.filter((k) => k !== key);
+        try { await idbDelete(key); } catch { /* bỏ qua */ }
+        galleryUrls.delete(key);
+        apply();
+        saveState();
+      });
+      item.append(btn);
+    }
+    wrap.append(item);
+  }
+}
+
+$("#lightbox").addEventListener("click", () => { $("#lightbox").hidden = true; });
+
+$("#in-gallery").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  for (const [i, file] of files.entries()) {
+    if (file.size > IMG_LIMIT) {
+      toast(`${file.name}: phải dưới 20MB`);
+      continue;
+    }
+    const key = `gallery-${Date.now()}-${i}`;
+    try {
+      await idbPut(key, file);
+    } catch {
+      toast("Không lưu được ảnh");
+    }
+    galleryUrls.set(key, URL.createObjectURL(file));
+    state.gallery = [...(state.gallery || []), key];
+  }
+  apply();
+  saveState();
+  e.target.value = "";
+});
+
+$("#btn-clear-gallery").addEventListener("click", async () => {
+  for (const key of state.gallery || []) {
+    try { await idbDelete(key); } catch { /* bỏ qua */ }
+    galleryUrls.delete(key);
+  }
+  state.gallery = [];
+  apply();
+  saveState();
+  toast("Đã xóa gallery");
+});
+
+/* ---------- Gõ chữ cho bio ---------- */
+function typeBio() {
+  if (reduceMotion) return;
+  const text = state.bio || DEFAULTS.bio;
+  const el = $("#bio");
+  let i = 0;
+  el.textContent = "";
+  el.classList.add("dang-go");
+  const timer = setInterval(() => {
+    i++;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(timer);
+      el.classList.remove("dang-go");
+    }
+  }, 22);
+}
+
+
 function renderCardEffect() {
   const wrap = $("#card-effect");
   const entry = CARD_EFFECTS[state.cardEffect];
@@ -333,6 +490,9 @@ function syncForm() {
   $("#in-music-title").value = state.musicTitle;
   $("#in-music-artist").value = state.musicArtist;
   $("#in-music").value = state.musicUrl;
+  $("#in-playlist").value = (state.playlist || []).map((p) => `${p.title} | ${p.artist} | ${p.url}`).join("\n");
+  $("#in-layout").value = state.layout;
+  $("#in-projects").value = (state.projects || []).map((p) => `${p.name} | ${p.desc} | ${p.link}`).join("\n");
   $("#in-mood").value = state.moodText;
   $("#in-card-effect").value = state.cardEffect;
   $("#in-weather-city").value = state.weatherCity;
@@ -445,6 +605,35 @@ $("#in-music-title").addEventListener("input", (e) => { state.musicTitle = e.tar
 $("#in-music-artist").addEventListener("input", (e) => { state.musicArtist = e.target.value; apply(); saveState(); });
 $("#in-music").addEventListener("input", (e) => { state.musicUrl = e.target.value; saveState(); });
 $("#in-music").addEventListener("change", () => ensureAudio());
+
+$("#in-playlist").addEventListener("input", (e) => {
+  state.playlist = e.target.value
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [title, artist, ...rest] = line.split("|").map((s) => s.trim());
+      return { title: title || "", artist: artist || "", url: rest.join("|").trim() };
+    });
+  trackIndex = 0;
+  apply();
+  saveState();
+});
+
+$("#in-layout").addEventListener("change", (e) => { state.layout = e.target.value; apply(); saveState(); });
+
+$("#in-projects").addEventListener("input", (e) => {
+  state.projects = e.target.value
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [name, desc, ...rest] = line.split("|").map((s) => s.trim());
+      return { name: name || "", desc: desc || "", link: rest.join("|").trim() };
+    });
+  apply();
+  saveState();
+});
 $("#in-mood").addEventListener("input", (e) => { state.moodText = e.target.value; apply(); saveState(); });
 
 $("#in-card-effect").addEventListener("change", (e) => { state.cardEffect = e.target.value; apply(); saveState(); });
@@ -600,6 +789,12 @@ async function initImages() {
       if (blob) imageUrls[key] = URL.createObjectURL(blob);
     } catch { /* trình duyệt không cho dùng IndexedDB */ }
   }
+  for (const key of state.gallery || []) {
+    try {
+      const blob = await idbGet(key);
+      if (blob) galleryUrls.set(key, URL.createObjectURL(blob));
+    } catch { /* bỏ qua */ }
+  }
 }
 
 /* ---------- Đồng bộ màu theo ảnh nền ---------- */
@@ -744,6 +939,12 @@ $("#btn-export").addEventListener("click", async () => {
       if (blob) payload.images[key] = await blobToDataURL(blob);
     } catch { /* bỏ qua */ }
   }
+  for (const key of state.gallery || []) {
+    try {
+      const blob = await idbGet(key);
+      if (blob) payload.images[key] = await blobToDataURL(blob);
+    } catch { /* bỏ qua */ }
+  }
   if (!Object.keys(payload.images).length) delete payload.images;
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -762,7 +963,16 @@ async function importConfig(data) {
   saveState();
 
   for (const [key, dataUrl] of Object.entries(images)) {
-    if (!(key in imageUrls)) continue;
+    if (!(key in imageUrls)) {
+      if (key.startsWith("gallery-")) {
+        try {
+          const blob = await dataURLToBlob(dataUrl);
+          await idbPut(key, blob);
+          galleryUrls.set(key, URL.createObjectURL(blob));
+        } catch { /* bỏ qua */ }
+      }
+      continue;
+    }
     try {
       const blob = await dataURLToBlob(dataUrl);
       await idbPut(key, blob);
@@ -865,7 +1075,10 @@ async function loadPublished() {
     delete data.images;
     state = normalize(data);
     for (const [key, dataUrl] of Object.entries(images)) {
-      if (!(key in imageUrls)) continue;
+      if (!(key in imageUrls)) {
+        if (key.startsWith("gallery-")) galleryUrls.set(key, dataUrl);
+        continue;
+      }
       try {
         // đổi sang blob URL: ảnh lớn không bị giới hạn độ dài biến CSS
         const blob = await dataURLToBlob(dataUrl);
@@ -879,10 +1092,15 @@ async function loadPublished() {
 
 /* ---------- Đặt lại mặc định ---------- */
 $("#btn-reset").addEventListener("click", async () => {
+  const galleryKeys = state.gallery || [];
   state = clone(DEFAULTS);
   for (const key of Object.keys(imageUrls)) {
     try { await idbDelete(key); } catch { /* bỏ qua */ }
     setImage(key, null);
+  }
+  for (const key of galleryKeys) {
+    try { await idbDelete(key); } catch { /* bỏ qua */ }
+    galleryUrls.delete(key);
   }
   apply();
   syncForm();
@@ -914,6 +1132,19 @@ const audio = new Audio();
 audio.preload = "metadata";
 let audioUrl = null;
 
+// Bài đang phát: ưu tiên playlist, không có thì bài đơn
+let trackIndex = 0;
+
+function getTrack() {
+  const pl = state.playlist || [];
+  if (pl.length) return pl[Math.min(trackIndex, pl.length - 1)] || pl[0];
+  return { title: state.musicTitle, artist: state.musicArtist, url: state.musicUrl };
+}
+
+function currentUrl() {
+  return (getTrack().url || "").trim();
+}
+
 function fmt(sec) {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
@@ -931,7 +1162,7 @@ function setPlaying(next) {
   playBtn.setAttribute("aria-label", playing ? "Tạm dừng" : "Phát nhạc");
   clearInterval(tickTimer);
 
-  if (state.musicUrl.trim() && !getEmbed(state.musicUrl.trim())) {
+  if (currentUrl() && !getEmbed(currentUrl())) {
     if (playing) {
       audio.play().catch((err) => {
         if (err.name === "NotAllowedError") {
@@ -998,7 +1229,7 @@ function getEmbed(url) {
 }
 
 function ensureAudio() {
-  const url = state.musicUrl.trim();
+  const url = currentUrl();
   const embed = getEmbed(url);
   const laYoutube = Boolean(youtubeEmbed(url));
 
@@ -1033,7 +1264,7 @@ let muted = localStorage.getItem(MUTE_KEY) === "1";
 
 function renderMute() {
   const btn = $("#mute");
-  const coNhac = Boolean(state.musicUrl.trim()) && !getEmbed(state.musicUrl.trim());
+  const coNhac = Boolean(currentUrl()) && !getEmbed(currentUrl());
   btn.hidden = !coNhac;
   btn.classList.toggle("is-muted", muted);
   audio.muted = muted;
@@ -1043,7 +1274,7 @@ $("#mute").addEventListener("click", () => {
   muted = !muted;
   localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
   renderMute();
-  if (!muted && !playing && state.musicUrl.trim()) setPlaying(true);
+  if (!muted && !playing && currentUrl()) setPlaying(true);
 });
 
 audio.addEventListener("loadedmetadata", () => {
@@ -1051,7 +1282,7 @@ audio.addEventListener("loadedmetadata", () => {
 });
 
 audio.addEventListener("timeupdate", () => {
-  if (!state.musicUrl.trim()) return;
+  if (!currentUrl()) return;
   const d = audio.duration || 0;
   progress.style.width = d ? `${(audio.currentTime / d) * 100}%` : "0%";
   timeCur.textContent = fmt(audio.currentTime);
@@ -1060,7 +1291,7 @@ audio.addEventListener("timeupdate", () => {
 audio.addEventListener("ended", () => setPlaying(false));
 
 audio.addEventListener("error", () => {
-  if (state.musicUrl.trim()) {
+  if (currentUrl()) {
     toast("Không phát được link nhạc này");
     setPlaying(false);
   }
@@ -1069,7 +1300,7 @@ audio.addEventListener("error", () => {
 playBtn.addEventListener("click", () => setPlaying(!playing));
 
 $("#prev").addEventListener("click", () => {
-  if (state.musicUrl.trim() && Number.isFinite(audio.duration)) {
+  if (currentUrl() && Number.isFinite(audio.duration)) {
     audio.currentTime = 0;
     return;
   }
@@ -1084,7 +1315,7 @@ $("#repeat").addEventListener("click", () => {
 });
 
 barEl.addEventListener("click", (e) => {
-  if (!state.musicUrl.trim() || !Number.isFinite(audio.duration)) return;
+  if (!currentUrl() || !Number.isFinite(audio.duration)) return;
   const rect = barEl.getBoundingClientRect();
   const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
   audio.currentTime = ratio * audio.duration;
@@ -1409,6 +1640,8 @@ if (!reduceMotion) {
   updateGithub();
   renderMute();
   // Tự phát nhạc khi mở trang (nếu có nhạc và chưa tắt âm)
-  if (state.musicUrl.trim() && !muted && !getEmbed(state.musicUrl.trim())) setPlaying(true);
+  if (currentUrl() && !muted && !getEmbed(currentUrl())) setPlaying(true);
+  typeBio();
+  window.__ready = true; // cờ báo trang đã nạp xong
 })();
 

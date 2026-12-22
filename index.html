@@ -97,6 +97,7 @@
         <div class="player-embed" id="player-embed" hidden>
           <iframe id="music-embed" title="Trình phát nhúng" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         </div>
+        <div class="playlist" id="playlist" aria-label="Danh sách bài hát"></div>
       </div>
 
       <nav class="socials" aria-label="Mạng xã hội">
@@ -119,6 +120,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg>
         </button>
       </nav>
+
+      <section id="gallery" class="gallery" aria-label="Thư viện ảnh" hidden></section>
+
+      <section id="projects" class="projects" aria-label="Dự án" hidden></section>
 
       <footer class="card-footer">
         <span class="views">
@@ -319,8 +324,24 @@
         </select>
       </label>
 
+      <label class="field">Bố cục
+        <select id="in-layout">
+          <option value="modern">Modern (hiện tại)</option>
+          <option value="classic">Classic (căn giữa)</option>
+          <option value="portfolio">Portfolio (thêm dự án)</option>
+        </select>
+      </label>
+
+      <label class="field">Dự án <em class="hint">mỗi dòng: tên | mô tả | link</em>
+        <textarea id="in-projects" rows="2" placeholder="WLX Profile | Trang profile cá nhân | https://..."></textarea>
+      </label>
+
       <label class="field">Tên bài nhạc
         <input id="in-music-title" type="text" maxlength="40" placeholder="Sakura Memories" />
+      </label>
+
+      <label class="field">Playlist <em class="hint">mỗi dòng: tên bài | ca sĩ | link nhạc</em>
+        <textarea id="in-playlist" rows="3" placeholder="Sakura Memories | neonz | https://.../bai1.mp3"></textarea>
       </label>
 
       <label class="field">Ca sĩ
@@ -376,6 +397,14 @@
         </div>
       </div>
 
+      <div class="field">
+        <span>Gallery ảnh <em class="hint">hình/GIF • chọn nhiều được</em></span>
+        <div class="row">
+          <label class="file-btn">Thêm ảnh<input id="in-gallery" type="file" accept="image/*" multiple hidden /></label>
+          <button id="btn-clear-gallery" class="ghost-btn" type="button">Xóa hết</button>
+        </div>
+      </div>
+
       <fieldset class="links-field">
         <legend>Discord</legend>
         <label class="field small">ID Discord <em class="hint">để hiện trạng thái live</em>
@@ -428,6 +457,10 @@
   </aside>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <img id="lightbox-img" alt="" />
+  </div>
 
   <script src="script.js"></script>
 </body>
